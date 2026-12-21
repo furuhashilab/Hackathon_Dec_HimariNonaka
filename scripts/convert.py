@@ -46,6 +46,25 @@ WATERSHED = RAW / "watershed/YOKOZEriverWatershed.geojson"
 OSM_RIVER = RAW / "river/osm_yokoze_river.json"
 OSM_MEDICAL = RAW / "osm/osm_medical.json"
 
+# 出力ファイル名：YOKOZE Atlas 命名規則（Issue #18）
+#   YOKOZEatlas2026_{分類}_{テーマ}_v{x.x.x}_{作成者イニシャル}.{拡張子}
+VERSION = "v0.1.0"
+AUTHOR = "HN"  # Himari Nonaka
+
+
+def out_name(category: str, theme: str, ext: str) -> str:
+    return f"YOKOZEatlas2026_{category}_{theme}_{VERSION}_{AUTHOR}.{ext}"
+
+
+OUT_MEDICAL = out_name("ysdi", "medical-facilities", "geojson")
+OUT_BOUNDARY = out_name("ysdi", "yokoze-town-boundary", "geojson")
+OUT_RIVER = out_name("morigawa", "yokoze-river", "geojson")
+OUT_WATERSHED = out_name("morigawa", "yokoze-river-watershed", "geojson")
+OUT_STUDY = out_name("morigawa", "study-area", "geojson")
+OUT_SUMMARY = out_name("ysdi", "medical-facilities-summary", "json")
+OUT_HOURS = out_name("ysdi", "medical-opening-hours", "json")
+OUT_MATCH = out_name("ysdi", "medical-osm-match-report", "json")
+
 TYPE_LABEL = {1: "病院", 2: "一般診療所", 3: "歯科診療所"}
 TYPE_KEY = {1: "hospital", 2: "clinic", 3: "dental"}
 ESTABLISHER = {
@@ -371,13 +390,13 @@ def main() -> None:
 
     log("[Summary]", summary)
     log("[Write]")
-    write_geojson(med, "medical.geojson")
-    write_geojson(river, "river.geojson")
-    write_geojson(town, "boundary.geojson")
-    write_geojson(ws, "watershed.geojson")
-    write_geojson(study, "study-area.geojson")
-    (OUT / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
-    (OUT / "opening-hours.json").write_text(
+    write_geojson(med, OUT_MEDICAL)
+    write_geojson(river, OUT_RIVER)
+    write_geojson(town, OUT_BOUNDARY)
+    write_geojson(ws, OUT_WATERSHED)
+    write_geojson(study, OUT_STUDY)
+    (OUT / OUT_SUMMARY).write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    (OUT / OUT_HOURS).write_text(
         json.dumps(
             {
                 "license": "ODbL 1.0",
@@ -393,7 +412,7 @@ def main() -> None:
         ),
         encoding="utf-8",
     )
-    (OUT / "osm-match-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+    (OUT / OUT_MATCH).write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     log("done.")
 
 

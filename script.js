@@ -5,13 +5,13 @@
   const BASEMAP = "https://tiles.openfreemap.org/styles/positron";
   // データはすべて相対パス（GitHub Pages / ローカルの両方で動作）
   const FILES = {
-    medical: "data/medical.geojson",
-    river: "data/river.geojson",
-    boundary: "data/boundary.geojson",
-    watershed: "data/watershed.geojson",
-    study: "data/study-area.geojson",
-    summary: "data/summary.json",
-    hours: "data/opening-hours.json",
+    medical: "data/YOKOZEatlas2026_ysdi_medical-facilities_v0.1.0_HN.geojson",
+    river: "data/YOKOZEatlas2026_morigawa_yokoze-river_v0.1.0_HN.geojson",
+    boundary: "data/YOKOZEatlas2026_ysdi_yokoze-town-boundary_v0.1.0_HN.geojson",
+    watershed: "data/YOKOZEatlas2026_morigawa_yokoze-river-watershed_v0.1.0_HN.geojson",
+    study: "data/YOKOZEatlas2026_morigawa_study-area_v0.1.0_HN.geojson",
+    summary: "data/YOKOZEatlas2026_ysdi_medical-facilities-summary_v0.1.0_HN.json",
+    hours: "data/YOKOZEatlas2026_ysdi_medical-opening-hours_v0.1.0_HN.json",
   };
   const COLORS = { hospital: "#d62839", clinic: "#1f68c9", dental: "#2e9b48" };
   const TYPES = ["hospital", "clinic", "dental"];

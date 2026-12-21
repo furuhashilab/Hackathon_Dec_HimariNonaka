@@ -22,7 +22,7 @@
 
 | YOKOZE Atlas のルール | 本マップでの対応 |
 |---|---|
-| オープンデータのみを収集・再配布（[基本方針 #16](https://github.com/furuhashilab/YOKOZEatlas2026/issues/16)） | 国土数値情報（PDL1.0 / CC BY 4.0）、OpenStreetMap（ODbL）、YOKOZE Atlas（CC0）のみ使用。「非商用」の国土数値情報 河川データ（W05）は使用していません |
+| オープンデータのみを収集・再配布（[基本方針 #16](https://github.com/furuhashilab/YOKOZEatlas2026/issues/16)） | 国土数値情報（PDL1.0 / CC BY 4.0）、OpenStreetMap（ODbL）を使用。「非商用」の国土数値情報 河川データ（W05）は使用していません。**ただし横瀬川流域界（元：国土数値情報 W12）は商用利用・再配布の可否が未確認です**（下記「流域界（W12）の利用条件の確認結果」） |
 | Web ブラウザのみで閲覧・利用 | GitHub Pages の静的サイト（サーバー・APIキー不要） |
 | ベクタは原則 GeoJSON（50MB未満） | 出力は GeoJSON（全ファイル合計 約0.1MB） |
 | 横瀬の流域に関する地図（MORIGAWA 流域 Maps [#3](https://github.com/furuhashilab/YOKOZEatlas2026/issues/3)） | YOKOZE Atlas 正式の横瀬川流域界（[#28](https://github.com/furuhashilab/YOKOZEatlas2026/issues/28)）を分析範囲に使用 |
@@ -37,7 +37,7 @@
 | 横瀬町の行政区域 | 49.29 km² | 国土数値情報 行政区域データ（N03）2020年 |
 | 横瀬川流域界 | 59.94 km² | YOKOZE Atlas 2026 `YOKOZEriverWatershed.geojson`（元：国土数値情報 流域界・非集水域データ W12 1977年） |
 | 両者の重なり | 47.91 km² | — |
-| **分析対象範囲（和集合）** | **61.32 km²** | `data/study-area.geojson` |
+| **分析対象範囲（和集合）** | **61.32 km²** | `data/YOKOZEatlas2026_morigawa_study-area_v0.1.0_HN.geojson` |
 
 **設定理由**
 - 先生の条件「横瀬町とその周辺部」「横瀬の流域に関する地図」を満たすため、町域と横瀬川の流域を合わせた範囲にしました。
@@ -54,10 +54,22 @@
 |---|---|---|---|---|
 | 国土数値情報 医療機関データ（P04）埼玉県 | 2020年度 | 国土交通省 https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P04-2020.html | オープンデータ（CC BY 4.0）※国土数値情報ダウンロードサイト利用規約 | `raw/medical/` |
 | 国土数値情報 行政区域データ（N03）埼玉県 | 2020年（1月1日時点） | 国土交通省 https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2020.html | オープンデータ（同利用規約・PDL1.0） | `raw/boundary/` |
-| 横瀬川流域界 | 元データ 1977年 | YOKOZE Atlas 2026 https://github.com/furuhashilab/YOKOZEatlas2026/blob/main/data/morigawa/watershed/YOKOZEriverWatershed.geojson （元：国土数値情報 W12 https://nlftp.mlit.go.jp/ksj/gmlold/datalist/gmlold_KsjTmplt-W12.html ） | YOKOZE Atlas リポジトリは CC0 1.0。元データは利用許諾条件の記載がないため「国土数値情報ダウンロードサービスコンテンツ利用規約（旧国土情報利用約款準拠版）」が適用 | `raw/watershed/` |
+| 横瀬川流域界 | 元データ 1977年 | YOKOZE Atlas 2026 https://github.com/furuhashilab/YOKOZEatlas2026/blob/main/data/morigawa/watershed/YOKOZEriverWatershed.geojson （元：国土数値情報 W12 https://nlftp.mlit.go.jp/ksj/gmlold/datalist/gmlold_KsjTmplt-W12.html ） | **商用利用・再配布の可否は未確認**。YOKOZE Atlas リポジトリは CC0 1.0 と表示していますが、元データ W12 には使用許諾条件の記載がなく、「旧国土情報利用約款準拠版」の規約が適用されます（下記参照） | `raw/watershed/` |
 | 横瀬川（河川中心線） | 2026-12-22（JST）取得 | © OpenStreetMap contributors（Overpass API） | ODbL 1.0 | `raw/river/` |
 | 医療施設の opening_hours（診療時間） | 2026-12-22（JST）取得 | © OpenStreetMap contributors（Overpass API） | ODbL 1.0 | `raw/osm/` |
 | 背景地図 | — | OpenFreeMap / © OpenMapTiles / © OpenStreetMap contributors | 無料・APIキー不要 | （外部読み込み） |
+
+### 流域界（W12）の利用条件の確認結果（2026-12-22 確認）
+| 確認したこと | 結果 |
+|---|---|
+| W12 のデータページ（[gmlold_KsjTmplt-W12](https://nlftp.mlit.go.jp/ksj/gmlold/datalist/gmlold_KsjTmplt-W12.html)） | 旧フォーマットのデータで、「このデータの使用許諾条件」欄の **記載がない**。「出典不明・年度不明のデータを含む」との注記あり |
+| 現行の JPGIS2.1 版 | W12 は現行のデータ一覧になく、新しい版（ライセンス表示付き）は **存在しない** |
+| [国土数値情報ダウンロードサイト利用規約](https://nlftp.mlit.go.jp/ksj/other/agreement.html) | 利用許諾条件の記載がないデータには「コンテンツ利用規約（旧国土情報利用約款準拠版）」を適用すると規定 |
+| [旧国土情報利用約款準拠版](https://nlftp.mlit.go.jp/ksj/other/agreement_02.html) | ライセンスは「商用可」（再配布を含む商用利用可）と「非商用」（非商用のみ・複製物の再配布不可）の2種類だけを定義。**どちらの表示もないデータの扱いは書かれていない**。各データの原著作者の許諾範囲に従うこと、不明な点は事務局に問い合わせることが求められている |
+| 代替データ：流域メッシュ（W07） | 使用許諾条件は「非商用」のため代替にならない |
+| YOKOZE Atlas 側の表示 | リポジトリ全体が CC0 1.0。ただし CC0 は YOKOZE Atlas が持つ権利の放棄であり、国土交通省や原典資料の権利者の利用条件を変更するものではない |
+
+**結論**：W12 由来の流域界は、規約上「商用利用・再配布が可能」とは **確認できません**（「非商用」と明示されているわけでもない、未確定の状態）。YOKOZE Atlas の基本方針（商用利用可能なオープンデータのみ）と確実に整合させるには、国土数値情報の問い合わせ窓口への確認、または別の流域界データへの置き換えが必要です。
 
 **国土数値情報 河川データ（W05）を使わなかった理由**：W05 のデータページの使用許諾条件は「非商用」で、YOKOZE Atlas の「商用利用可能なオープンデータのみ」という方針と矛盾するため、横瀬川の線は OpenStreetMap（ODbL）から取得しました。なお OSM の横瀬川の形状は、OSM コミュニティが国土数値情報（河川データ 平成18年）から取り込んだもので（`source=KSJ2` タグ）、現在は OSM のデータとして ODbL で提供されています。
 
@@ -74,7 +86,7 @@
 6. **分析対象範囲の作成**：横瀬町と横瀬川流域界を結合（和集合 = union）して 1 つのポリゴンに
 7. **医療機関の空間抽出**：`intersects`（交差判定）で範囲内の点を抽出。**境界線上の点も含まれます**。結合済みの 1 つのポリゴンで判定するため、町と流域の重なり部分で **二重集計されません**。全属性・座標が完全に同じレコードだけを重複とし、同じ場所にある別の医療機関は削除しません（今回は該当なし）
 8. **種類別の分類・集計**：P04 の医療機関分類コード（1 病院／2 一般診療所／3 歯科診療所）。所在市町村は N03 との空間結合で付与（P04 の所在地に市町村名が省略されているため）
-9. **診療時間（OSM）の照合**：施設名（法人格を除いて正規化）の一致・包含、施設種別の一致、距離 200m 以内、1対1 の条件をすべて満たすものだけを採用し、ODbL のデータとして `data/opening-hours.json` に **別ファイルで** 出力
+9. **診療時間（OSM）の照合**：施設名（法人格を除いて正規化）の一致・包含、施設種別の一致、距離 200m 以内、1対1 の条件をすべて満たすものだけを採用し、ODbL のデータとして `data/YOKOZEatlas2026_ysdi_medical-opening-hours_v0.1.0_HN.json` に **別ファイルで** 出力
 10. **GeoJSON 出力**：WGS84（EPSG:4326）、座標は小数6桁（約0.1m）
 
 > **用語メモ**
@@ -85,14 +97,14 @@
 ### 出力ファイル（`data/`）
 | ファイル | 内容 | ライセンス |
 |---|---|---|
-| `medical.geojson` | 分析対象範囲内の医療機関（10件） | CC BY 4.0（元：国土数値情報 P04） |
-| `boundary.geojson` | 横瀬町の行政区域 | CC BY 4.0（元：国土数値情報 N03） |
-| `watershed.geojson` | 横瀬川流域界 | 元データの条件に従う（上表） |
-| `study-area.geojson` | 分析対象範囲 | 元データ（N03・流域界）の条件に従う |
-| `river.geojson` | 横瀬川（OSM） | **ODbL 1.0** |
-| `opening-hours.json` | OSM から照合できた診療時間 | **ODbL 1.0** |
-| `osm-match-report.json` | OSM 照合結果の記録 | ODbL 1.0 |
-| `summary.json` | 件数の集計結果 | CC BY 4.0 |
+| `YOKOZEatlas2026_ysdi_medical-facilities_v0.1.0_HN.geojson` | 分析対象範囲内の医療機関（10件） | CC BY 4.0（元：国土数値情報 P04） |
+| `YOKOZEatlas2026_ysdi_yokoze-town-boundary_v0.1.0_HN.geojson` | 横瀬町の行政区域 | CC BY 4.0（元：国土数値情報 N03） |
+| `YOKOZEatlas2026_morigawa_yokoze-river-watershed_v0.1.0_HN.geojson` | 横瀬川流域界 | 元データの条件に従う（上表） |
+| `YOKOZEatlas2026_morigawa_study-area_v0.1.0_HN.geojson` | 分析対象範囲 | 元データ（N03・流域界）の条件に従う |
+| `YOKOZEatlas2026_morigawa_yokoze-river_v0.1.0_HN.geojson` | 横瀬川（OSM） | **ODbL 1.0** |
+| `YOKOZEatlas2026_ysdi_medical-opening-hours_v0.1.0_HN.json` | OSM から照合できた診療時間 | **ODbL 1.0** |
+| `YOKOZEatlas2026_ysdi_medical-osm-match-report_v0.1.0_HN.json` | OSM 照合結果の記録 | ODbL 1.0 |
+| `YOKOZEatlas2026_ysdi_medical-facilities-summary_v0.1.0_HN.json` | 件数の集計結果 | CC BY 4.0 |
 
 ---
 
@@ -140,15 +152,15 @@ Hackathon_Dec_HimariNonaka/
 │   ├── watershed/YOKOZEriverWatershed.geojson（+ README.md）
 │   ├── river/osm_yokoze_river.json（+ FETCHED_AT.txt）
 │   └── osm/osm_medical.json（+ FETCHED_AT.txt）
-├── data/                       … 加工済みデータ（Web マップが読み込む）
-│   ├── medical.geojson
-│   ├── river.geojson
-│   ├── boundary.geojson
-│   ├── watershed.geojson
-│   ├── study-area.geojson
-│   ├── opening-hours.json
-│   ├── osm-match-report.json
-│   └── summary.json
+├── data/                       … 加工済みデータ（Web マップが読み込む。命名規則は下記）
+│   ├── YOKOZEatlas2026_ysdi_medical-facilities_v0.1.0_HN.geojson
+│   ├── YOKOZEatlas2026_ysdi_yokoze-town-boundary_v0.1.0_HN.geojson
+│   ├── YOKOZEatlas2026_morigawa_yokoze-river_v0.1.0_HN.geojson
+│   ├── YOKOZEatlas2026_morigawa_yokoze-river-watershed_v0.1.0_HN.geojson
+│   ├── YOKOZEatlas2026_morigawa_study-area_v0.1.0_HN.geojson
+│   ├── YOKOZEatlas2026_ysdi_medical-opening-hours_v0.1.0_HN.json
+│   ├── YOKOZEatlas2026_ysdi_medical-osm-match-report_v0.1.0_HN.json
+│   └── YOKOZEatlas2026_ysdi_medical-facilities-summary_v0.1.0_HN.json
 ├── scripts/
 │   ├── convert.py              … RAW → GeoJSON 変換
 │   └── fetch_osm.py            … OSM（Overpass API）RAW データ取得
@@ -158,6 +170,16 @@ Hackathon_Dec_HimariNonaka/
 ├── README.md
 └── LICENSE                     … CC BY 4.0
 ```
+
+### ファイル命名規則
+`data/` の加工済みデータは、YOKOZE Atlas の命名規則（[Issue #18](https://github.com/furuhashilab/YOKOZEatlas2026/issues/18)）に従っています。
+
+`YOKOZEatlas2026_{分類}_{テーマ}_v{x.x.x}_{作成者イニシャル}.{拡張子}`
+
+- **分類**：医療機関・行政界など汎用的な基盤データは `ysdi`（YOKOZE Spatial Data Infrastructure。#4 で行政界・駐車場などを収録）、横瀬川・流域界・流域に基づく分析範囲は `morigawa`（MORIGAWA 流域マップ）
+- **バージョン**：初回公開のため `v0.1.0`。データを更新したらバージョンを上げる
+- **作成者イニシャル**：`HN`（Himari Nonaka）
+- `raw/` の元データは、出典との対応が分かるよう **ダウンロード時のファイル名のまま** 保存しています（命名規則は加工して整備したデータに適用）。
 
 ## データ加工の再実行方法
 ```bash
@@ -192,7 +214,7 @@ python -m http.server 8000
 - OSM への医療機関・診療時間の登録（現地調査と連携）
 - 範囲外の最寄り病院（秩父市街地）までの距離・アクセスの分析
 - 診療科目の略称の正式名称への対応表（出典のある対応表が得られた場合）
-- YOKOZE Atlas の命名規則（[#18](https://github.com/furuhashilab/YOKOZEatlas2026/issues/18)）に沿ったファイル名でのデータ提供
+- 横瀬川流域界（W12）の商用利用・再配布の可否の確認（国土数値情報の問い合わせ窓口）、または利用条件が明確な流域界データへの置き換え
 
 ---
 
@@ -202,7 +224,7 @@ python -m http.server 8000
 - **外部データにはそれぞれの利用条件が適用されます。**
   - 「国土数値情報（医療機関データ）」（国土交通省）https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P04-2020.html をもとに作成・加工
   - 「国土数値情報（行政区域データ）」（国土交通省）https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2020.html をもとに作成・加工
-  - 「国土数値情報（流域界・非集水域データ）」（国土交通省）https://nlftp.mlit.go.jp/ksj/gmlold/datalist/gmlold_KsjTmplt-W12.html をもとに YOKOZE Atlas 2026 が作成（CC0 1.0）したデータを使用
-  - © OpenStreetMap contributors — `raw/river/`、`raw/osm/`、`data/river.geojson`、`data/opening-hours.json`、`data/osm-match-report.json` は **Open Database License (ODbL) 1.0** https://www.openstreetmap.org/copyright
+  - 「国土数値情報（流域界・非集水域データ）」（国土交通省）https://nlftp.mlit.go.jp/ksj/gmlold/datalist/gmlold_KsjTmplt-W12.html をもとに YOKOZE Atlas 2026 が作成したデータを使用（元データの利用条件が優先。商用利用・再配布の可否は未確認）
+  - © OpenStreetMap contributors — `raw/river/`、`raw/osm/`、`data/YOKOZEatlas2026_morigawa_yokoze-river_v0.1.0_HN.geojson`、`data/YOKOZEatlas2026_ysdi_medical-opening-hours_v0.1.0_HN.json`、`data/YOKOZEatlas2026_ysdi_medical-osm-match-report_v0.1.0_HN.json` は **Open Database License (ODbL) 1.0** https://www.openstreetmap.org/copyright
   - 背景地図：OpenFreeMap https://openfreemap.org / © OpenMapTiles / © OpenStreetMap contributors
 - 加工したデータを国が作成したかのように公表・利用することはできません（国土数値情報ダウンロードサイト利用規約）。
