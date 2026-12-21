@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>横瀬川周辺 医療機関マップ | YOKOZE Atlas 2026</title>
+  <meta name="description" content="埼玉県秩父郡横瀬町と横瀬川流域に所在する医療機関（病院・一般診療所・歯科診療所）を国土数値情報から可視化したWebマップ。YOKOZE Atlas 2026。">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="panel" id="panel" aria-label="サイドパネル">
+      <header class="panel-header">
+        <p class="eyebrow">YOKOZE Atlas 2026 | Medical Facilities</p>
+        <h1>横瀬川周辺 医療機関マップ</h1>
+        <button type="button" class="panel-toggle" id="panelToggle" aria-expanded="true" aria-controls="panelBody">
+          <span class="when-open">パネルを閉じる</span><span class="when-closed">件数・凡例を開く</span>
+        </button>
+      </header>
+
+      <div class="panel-body" id="panelBody">
+        <p class="lead">横瀬町と横瀬川流域にある医療機関の分布を、国土数値情報（2020年度）から地図にしました。マーカーをクリックすると詳細が表示されます。</p>
+
+        <section class="card" aria-labelledby="countTitle">
+          <h2 id="countTitle">医療機関数（分析対象範囲内）</h2>
+          <div class="total">
+            <span class="total-num" id="countTotal">–</span><span class="total-unit">件</span>
+            <span class="total-visible">表示中 <strong id="countVisible">–</strong> 件</span>
+          </div>
+          <table class="count-table">
+            <thead><tr><th scope="col">種類</th><th scope="col">件数</th><th scope="col">表示中</th></tr></thead>
+            <tbody>
+              <tr><td><span class="dot dot-hospital"></span>病院</td><td id="countHospital">–</td><td id="visHospital">–</td></tr>
+              <tr><td><span class="dot dot-clinic"></span>一般診療所</td><td id="countClinic">–</td><td id="visClinic">–</td></tr>
+              <tr><td><span class="dot dot-dental"></span>歯科診療所</td><td id="countDental">–</td><td id="visDental">–</td></tr>
+            </tbody>
+          </table>
+          <p class="note" id="countNote"></p>
+        </section>
+
+        <section class="card" aria-labelledby="layerTitle">
+          <h2 id="layerTitle">表示切替・凡例</h2>
+          <fieldset class="layers">
+            <legend>医療機関</legend>
+            <label class="layer"><input type="checkbox" data-layer="hospital" checked><span class="sym sym-dot sym-hospital"></span>病院</label>
+            <label class="layer"><input type="checkbox" data-layer="clinic" checked><span class="sym sym-dot sym-clinic"></span>一般診療所（クリニック）</label>
+            <label class="layer"><input type="checkbox" data-layer="dental" checked><span class="sym sym-dot sym-dental"></span>歯科診療所</label>
+          </fieldset>
+          <fieldset class="layers">
+            <legend>地理情報</legend>
+            <label class="layer"><input type="checkbox" data-layer="river" checked><span class="sym sym-river"></span>横瀬川</label>
+            <label class="layer"><input type="checkbox" data-layer="boundary" checked><span class="sym sym-boundary"></span>横瀬町の行政境界</label>
+            <label class="layer"><input type="checkbox" data-layer="watershed" checked><span class="sym sym-watershed"></span>横瀬川流域境界</label>
+            <label class="layer"><input type="checkbox" data-layer="study" checked><span class="sym sym-study"></span>分析対象範囲</label>
+          </fieldset>
+        </section>
+
+        <section class="card" aria-labelledby="areaTitle">
+          <h2 id="areaTitle">分析対象範囲の定義</h2>
+          <p>「<strong>横瀬町の行政区域</strong>」と、YOKOZE Atlas 2026 の正式な「<strong>横瀬川流域界</strong>」を結合（和集合）した範囲です<span id="areaKm2"></span>。境界線上の医療機関も含めています。</p>
+          <p class="note">流域界は国土数値情報 流域界・非集水域データ（1977年）に由来する概略の範囲で、医療圏や通院圏を示すものではありません。</p>
+        </section>
+
+        <details class="card details">
+          <summary>注意事項</summary>
+          <ul>
+            <li>医療機関データは<strong>2020年度時点</strong>の情報です。現在の施設の存在・名称・診療状況を保証するものではありません。</li>
+            <li>診療時間は OpenStreetMap に登録されている情報で、施設名と位置から同一施設と確認できたものだけを表示しています。<strong>受診前に必ず医療機関の公式情報をご確認ください。</strong></li>
+            <li>診療科目は国土数値情報の表記（略称を含む）をそのまま表示しています。</li>
+            <li>緊急時は 119 番、または埼玉県救急電話相談（#7119）をご利用ください。</li>
+          </ul>
+        </details>
+
+        <details class="card details">
+          <summary>出典・ライセンス</summary>
+          <dl class="sources">
+            <dt>医療機関</dt>
+            <dd>国土数値情報 医療機関データ（P04）2020年度 埼玉県／国土交通省<br>
+              <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P04-2020.html" target="_blank" rel="noopener">nlftp.mlit.go.jp/ksj/…/KsjTmplt-P04-2020.html</a><br>
+              利用条件：データページ表記「オープンデータ（CC BY 4.0）」／国土数値情報ダウンロードサイト利用規約（PDL1.0）。本サイト用に範囲抽出・分類して加工。</dd>
+            <dt>行政区域</dt>
+            <dd>国土数値情報 行政区域データ（N03）2020年（令和2年1月1日時点）埼玉県／国土交通省<br>
+              <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2020.html" target="_blank" rel="noopener">nlftp.mlit.go.jp/ksj/…/KsjTmplt-N03-2020.html</a><br>
+              利用条件：オープンデータ／国土数値情報ダウンロードサイト利用規約（PDL1.0）。横瀬町を抽出して加工。</dd>
+            <dt>横瀬川流域界</dt>
+            <dd>YOKOZE Atlas 2026「YOKOZEriverWatershed.geojson」（CC0 1.0）<br>
+              <a href="https://github.com/furuhashilab/YOKOZEatlas2026/blob/main/data/morigawa/watershed/YOKOZEriverWatershed.geojson" target="_blank" rel="noopener">github.com/furuhashilab/YOKOZEatlas2026</a><br>
+              元データ：国土数値情報 流域界・非集水域データ（W12）1977年／国土交通省
+              （<a href="https://nlftp.mlit.go.jp/ksj/gmlold/datalist/gmlold_KsjTmplt-W12.html" target="_blank" rel="noopener">データページ</a>）。データページに利用許諾条件の記載がないため、同サイトの「コンテンツ利用規約（旧国土情報利用約款準拠版）」が適用されます。</dd>
+            <dt>横瀬川・診療時間</dt>
+            <dd>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>（ODbL 1.0）<br>
+              Overpass API で取得（取得日：<span id="osmDate">–</span>）。横瀬川（waterway=river）と医療施設の opening_hours タグを、他データとは別ファイルで管理しています。</dd>
+            <dt>背景地図</dt>
+            <dd><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> / © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> / Data from © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></dd>
+            <dt>本サイト</dt>
+            <dd>地図・コード・加工データ（上記外部データ固有の条件を除く）：<a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">CC BY 4.0</a><br>
+              <a href="https://github.com/furuhashilab/Hackathon_Dec_HimariNonaka" target="_blank" rel="noopener">GitHub リポジトリ</a>／12月 YOKOZE Atlas ハッカソン by MORIGAWA</dd>
+          </dl>
+        </details>
+      </div>
+    </aside>
+
+    <main class="map-wrap">
+      <div id="map" role="region" aria-label="医療機関の地図"></div>
+      <div class="message" id="message" role="alert" hidden></div>
+      <div class="loading" id="loading">データを読み込んでいます…</div>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
