@@ -22,8 +22,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ENDPOINT = "https://overpass-api.de/api/interpreter"
-# 横瀬町と横瀬川流域を十分に含む矩形（南, 西, 北, 東）
-BBOX = "35.88,139.03,36.06,139.22"
+# 横瀬町と横瀬川本流の2kmバッファを十分に含む矩形（南, 西, 北, 東）
+BBOX = "35.88,139.03,36.09,139.22"
 
 QUERIES = {
     ROOT / "raw/river/osm_yokoze_river.json": f"""
