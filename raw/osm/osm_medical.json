@@ -1,0 +1,174 @@
+{
+ "version": 0.6,
+ "generator": "Overpass API 0.7.62.11 87bfad18",
+ "osm3s": {
+  "timestamp_osm_base": "2026-12-21T15:32:33Z",
+  "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+ },
+ "elements": [
+  {
+   "type": "node",
+   "id": 1420190506,
+   "lat": 35.9959732,
+   "lon": 139.076677,
+   "tags": {
+    "amenity": "hospital",
+    "healthcare": "hospital",
+    "name": "秩父第一病院",
+    "name:en": "Chichibu Daiichi Hospital",
+    "name:ja": "秩父第一病院",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "operator": "俊仁会",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1420190556,
+   "lat": 35.992659,
+   "lon": 139.081396,
+   "tags": {
+    "addr:full": "埼玉県秩父市東町28-5",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "健生堂病院",
+    "name:ja": "健生堂病院",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年 国土交通省",
+    "operator:type": "private",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1420190869,
+   "lat": 36.0237423,
+   "lon": 139.0814122,
+   "tags": {
+    "amenity": "hospital",
+    "name": "全和会秩父中央病院",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1420195909,
+   "lat": 35.984489,
+   "lon": 139.082153,
+   "tags": {
+    "addr:full": "埼玉県秩父市日野田町2-2-30",
+    "amenity": "hospital",
+    "healthcare": "hospital",
+    "name": "慈正会松本病院",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年 国土交通省",
+    "operator:type": "private",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1420197515,
+   "lat": 35.978656,
+   "lon": 139.074653,
+   "tags": {
+    "addr:full": "埼玉県秩父市下影森字田ノ沢871-1",
+    "amenity": "hospital",
+    "healthcare": "hospital",
+    "name": "本強矢整形外科病院",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年 国土交通省",
+    "operator:type": "private",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1420202242,
+   "lat": 36.013341,
+   "lon": 139.087546,
+   "tags": {
+    "addr:full": "埼玉県秩父市阿保町1-11",
+    "amenity": "hospital",
+    "healthcare": "hospital",
+    "name": "秩父生協病院",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年 国土交通省",
+    "operator:type": "private",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "wikidata": "Q97188992",
+    "wikipedia": "ja:秩父生協病院"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6549030117,
+   "lat": 35.9823602,
+   "lon": 139.0644517,
+   "tags": {
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "秩父病院"
+   }
+  },
+  {
+   "type": "node",
+   "id": 9043018478,
+   "lat": 35.9957093,
+   "lon": 139.0661773,
+   "tags": {
+    "amenity": "dentist",
+    "healthcare": "dentist",
+    "name": "秩父臨床デンタルクリニック"
+   }
+  },
+  {
+   "type": "node",
+   "id": 10175540757,
+   "lat": 36.0075787,
+   "lon": 139.0844864,
+   "tags": {
+    "amenity": "hospital",
+    "healthcare": "hospital",
+    "name": "秩父市 保健センター"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1549048146,
+   "center": {
+    "lat": 36.0019098,
+    "lon": 139.0812661
+   },
+   "tags": {
+    "addr:block_number": "8",
+    "addr:city": "秩父市",
+    "addr:housenumber": "9",
+    "addr:neighbourhood": "桜木町",
+    "addr:province": "埼玉県",
+    "amenity": "hospital",
+    "building": "hospital",
+    "healthcare": "hospital",
+    "name": "秩父市立病院",
+    "name:en": "Chichibu City Hospital",
+    "name:ja": "秩父市立病院",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年 国土交通省",
+    "operator": "埼玉県秩父市",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "wikidata": "Q11596135",
+    "wikipedia": "ja:秩父市立病院"
+   }
+  }
+ ]
+}
