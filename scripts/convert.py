@@ -93,11 +93,15 @@ def write_geojson(gdf: gpd.GeoDataFrame, name: str) -> None:
 
 
 # ---------------------------------------------------------------- 1-3. 行政区域
-def load_town() -> gpd.GeoDataFrame:
+def load_n03() -> gpd.GeoDataFrame:
     n03 = gpd.read_file(vsizip(N03_ZIP, "N03-20_11_200101.geojson"))
     log(f"[N03] {len(n03)} features, CRS={n03.crs}, columns={list(n03.columns)}")
     if n03.crs is None:
         n03 = n03.set_crs(GEO_CRS)
+    return n03[["N03_001", "N03_003", "N03_004", "N03_007", "geometry"]]
+
+
+def load_town(n03: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     town = n03[n03["N03_007"] == YOKOZE_CODE]
     if town.empty:
         raise SystemExit("横瀬町（11361）が N03 に見つかりません")
@@ -187,7 +191,7 @@ def clean(v):
     return s or None
 
 
-def build_medical(p04: gpd.GeoDataFrame, area_geom, town_geom) -> gpd.GeoDataFrame:
+def build_medical(p04: gpd.GeoDataFrame, area_geom, town_geom, n03: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     # 境界線上の点も含めるため intersects を使用（within だと境界上が除外される）
     # 結合済み（dissolve 済み）の1つのポリゴンで判定するため、町域と流域の重複部分でも二重集計されない
     sel = p04[p04.geometry.intersects(area_geom)].copy()
@@ -205,6 +209,11 @@ def build_medical(p04: gpd.GeoDataFrame, area_geom, town_geom) -> gpd.GeoDataFra
     if same_xy.any():
         log(f"[P04] 同一座標に複数の医療機関: {int(same_xy.sum())} 件（別施設として保持）")
 
+    # P04 の所在地には市町村名が省略されているものがあるため、N03 との空間結合で所在市町村を付与
+    muni = gpd.sjoin(sel[["geometry"]], n03.to_crs(METRIC_CRS), how="left", predicate="intersects")
+    muni = muni[~muni.index.duplicated(keep="first")]
+    sel["municipality"] = (muni["N03_003"].fillna("") + muni["N03_004"].fillna("")).reindex(sel.index)
+
     rows = []
     for _, r in sel.iterrows():
         code = int(r["P04_001"])
@@ -221,6 +230,7 @@ def build_medical(p04: gpd.GeoDataFrame, area_geom, town_geom) -> gpd.GeoDataFra
                 "type": TYPE_KEY.get(code, "other"),
                 "type_label": TYPE_LABEL.get(code, "その他"),
                 "address": clean(r["P04_003"]),
+                "municipality": clean(r["municipality"]),
                 "subjects": subjects or None,
                 # 病床数：0 は「病床なし/記載なし」とみなし、1以上のときだけ表示
                 "beds": beds if beds and beds > 0 else None,
@@ -317,7 +327,8 @@ def build_opening_hours(med: gpd.GeoDataFrame) -> tuple[dict, list]:
 # ---------------------------------------------------------------- main
 def main() -> None:
     OUT.mkdir(exist_ok=True)
-    town = load_town()
+    n03 = load_n03()
+    town = load_town(n03)
     ws = load_watershed()
     river = load_river()
     p04 = load_medical()
@@ -336,7 +347,7 @@ def main() -> None:
         crs=METRIC_CRS,
     )
 
-    med = build_medical(p04, area_geom, town_geom)
+    med = build_medical(p04, area_geom, town_geom, n03)
     counts = med["type"].value_counts().to_dict()
     summary = {
         "total": int(len(med)),

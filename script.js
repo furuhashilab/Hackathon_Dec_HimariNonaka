@@ -102,7 +102,7 @@
     const rows = [];
     const add = (k, v) => rows.push(`<tr><th scope="row">${k}</th><td>${v}</td></tr>`);
     add("種類", esc(p.type_label));
-    add("所在地", p.address ? esc(p.address) : '<span class="pp-none">情報なし</span>');
+    add("所在地", p.address ? `${p.municipality ? esc(p.municipality) + " " : ""}${esc(p.address)}` : '<span class="pp-none">情報なし</span>');
     add("診療科目", p.subjects ? esc(p.subjects) : '<span class="pp-none">情報なし</span>');
     add("診療時間", hoursHTML(p.id));
     if (p.beds) add("病床数", `${esc(p.beds)} 床`);
@@ -120,7 +120,9 @@
     $("countHospital").textContent = summary.hospital;
     $("countClinic").textContent = summary.clinic;
     $("countDental").textContent = summary.dental;
-    $("countNote").textContent = `横瀬町内 ${summary.in_town} 件／横瀬町外（流域内）${summary.outside_town} 件。国土数値情報 医療機関データ（2020年度）から集計。`;
+    let note = `横瀬町内 ${summary.in_town} 件／横瀬町外（流域内）${summary.outside_town} 件。`;
+    if (summary.hospital === 0) note += "分析対象範囲内に病院（病床20床以上の施設）はありません。";
+    $("countNote").textContent = note + "国土数値情報 医療機関データ（2020年度）から集計。";
     if (summary.study_area_km2) $("areaKm2").textContent = `（面積 約 ${summary.study_area_km2} km²）`;
     updateVisibleCounts();
   }
@@ -238,6 +240,7 @@
       pitchWithRotate: false,
     });
     map.touchZoomRotate.disableRotation();
+    window.yokozeMap = map; // 動作確認・デバッグ用
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
     map.addControl(new HomeControl(), "top-right");
     map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");

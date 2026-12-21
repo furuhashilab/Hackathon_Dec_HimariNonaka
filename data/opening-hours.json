@@ -1,0 +1,9 @@
+{
+ "license": "ODbL 1.0",
+ "attribution": "© OpenStreetMap contributors",
+ "source": "OpenStreetMap opening_hours タグ（Overpass API で取得）",
+ "fetched_at": "2026-12-22T00:34:09+09:00",
+ "osm_timestamp": "2026-12-21T15:32:33Z",
+ "match_rule": "施設名（法人格を除いて正規化）の一致・包含 + 施設種別の一致 + 距離 200m 以内 + 1対1",
+ "facilities": {}
+}
