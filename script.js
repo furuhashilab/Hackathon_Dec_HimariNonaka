@@ -5,13 +5,12 @@
   const BASEMAP = "https://tiles.openfreemap.org/styles/positron";
   // データはすべて相対パス（GitHub Pages / ローカルの両方で動作）
   const FILES = {
-    medical: "data/YOKOZEatlas2026_ysdi_medical-facilities_v0.1.0_HN.geojson",
-    river: "data/YOKOZEatlas2026_morigawa_yokoze-river_v0.1.0_HN.geojson",
-    boundary: "data/YOKOZEatlas2026_ysdi_yokoze-town-boundary_v0.1.0_HN.geojson",
-    watershed: "data/YOKOZEatlas2026_morigawa_yokoze-river-watershed_v0.1.0_HN.geojson",
-    study: "data/YOKOZEatlas2026_morigawa_study-area_v0.1.0_HN.geojson",
-    summary: "data/YOKOZEatlas2026_ysdi_medical-facilities-summary_v0.1.0_HN.json",
-    hours: "data/YOKOZEatlas2026_ysdi_medical-opening-hours_v0.1.0_HN.json",
+    medical: "data/YOKOZEatlas2026_ysdi_medical-facilities_v0.2.0_HN.geojson",
+    river: "data/YOKOZEatlas2026_morigawa_yokoze-river_v0.2.0_HN.geojson",
+    boundary: "data/YOKOZEatlas2026_ysdi_yokoze-town-boundary_v0.2.0_HN.geojson",
+    study: "data/YOKOZEatlas2026_morigawa_study-area_v0.2.0_HN.geojson",
+    summary: "data/YOKOZEatlas2026_ysdi_medical-facilities-summary_v0.2.0_HN.json",
+    hours: "data/YOKOZEatlas2026_ysdi_medical-opening-hours_v0.2.0_HN.json",
   };
   const COLORS = { hospital: "#d62839", clinic: "#1f68c9", dental: "#2e9b48" };
   const TYPES = ["hospital", "clinic", "dental"];
@@ -24,7 +23,6 @@
     dental: ["medical-dental"],
     river: ["river-casing", "river-line"],
     boundary: ["boundary-line"],
-    watershed: ["watershed-line"],
     study: ["study-fill", "study-line"],
   };
 
@@ -98,11 +96,19 @@
     return `${body}<div class="pp-small">出典：© OpenStreetMap contributors (ODbL)。受診前に公式情報をご確認ください。</div>`;
   }
 
+  // P04 の所在地に市町村名がない場合だけ、空間結合で求めた市町村名を前に付ける
+  function fullAddress(p) {
+    const muni = p.municipality || "";
+    const short = muni.replace(/^.*郡/, "");
+    if (!muni || (short && p.address.startsWith(short)) || p.address.startsWith(muni)) return p.address;
+    return `${muni} ${p.address}`;
+  }
+
   function popupHTML(p) {
     const rows = [];
     const add = (k, v) => rows.push(`<tr><th scope="row">${k}</th><td>${v}</td></tr>`);
     add("種類", esc(p.type_label));
-    add("所在地", p.address ? `${p.municipality ? esc(p.municipality) + " " : ""}${esc(p.address)}` : '<span class="pp-none">情報なし</span>');
+    add("所在地", p.address ? esc(fullAddress(p)) : '<span class="pp-none">情報なし</span>');
     add("診療科目", p.subjects ? esc(p.subjects) : '<span class="pp-none">情報なし</span>');
     add("診療時間", hoursHTML(p.id));
     if (p.beds) add("病床数", `${esc(p.beds)} 床`);
@@ -120,7 +126,7 @@
     $("countHospital").textContent = summary.hospital;
     $("countClinic").textContent = summary.clinic;
     $("countDental").textContent = summary.dental;
-    let note = `横瀬町内 ${summary.in_town} 件／横瀬町外（流域内）${summary.outside_town} 件。`;
+    let note = `横瀬町内 ${summary.in_town} 件／横瀬町外（横瀬川から2km以内）${summary.outside_town} 件。`;
     if (summary.hospital === 0) note += "分析対象範囲内に病院（病床20床以上の施設）はありません。";
     $("countNote").textContent = note + "国土数値情報 医療機関データ（2020年度）から集計。";
     if (summary.study_area_km2) $("areaKm2").textContent = `（面積 約 ${summary.study_area_km2} km²）`;
@@ -142,18 +148,12 @@
   // ---------------- map
   function addLayers(map, d) {
     map.addSource("study", { type: "geojson", data: d.study });
-    map.addSource("watershed", { type: "geojson", data: d.watershed });
     map.addSource("boundary", { type: "geojson", data: d.boundary });
     map.addSource("river", { type: "geojson", data: d.river });
     map.addSource("medical", { type: "geojson", data: d.medical });
 
     map.addLayer({ id: "study-fill", type: "fill", source: "study", paint: { "fill-color": "#9cc9a6", "fill-opacity": 0.22 } });
     map.addLayer({ id: "study-line", type: "line", source: "study", paint: { "line-color": "#6fa57b", "line-width": 1.2, "line-opacity": 0.8 } });
-    map.addLayer({
-      id: "watershed-line", type: "line", source: "watershed",
-      layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-color": "#7a4fb3", "line-width": 2.2, "line-dasharray": [0.6, 2], "line-opacity": 0.9 },
-    });
     map.addLayer({
       id: "boundary-line", type: "line", source: "boundary",
       layout: { "line-join": "round" },
@@ -252,12 +252,12 @@
 
     let data;
     try {
-      const [medical, river, boundary, watershed, study, summary, hours] = await Promise.all([
+      const [medical, river, boundary, study, summary, hours] = await Promise.all([
         fetchJSON(FILES.medical), fetchJSON(FILES.river), fetchJSON(FILES.boundary),
-        fetchJSON(FILES.watershed), fetchJSON(FILES.study), fetchJSON(FILES.summary),
+        fetchJSON(FILES.study), fetchJSON(FILES.summary),
         fetchJSON(FILES.hours, true),
       ]);
-      data = { medical, river, boundary, watershed, study, summary };
+      data = { medical, river, boundary, study, summary };
       state.hours = (hours && hours.facilities) || {};
       if (hours && hours.fetched_at) $("osmDate").textContent = hours.fetched_at.slice(0, 10);
       for (const f of medical.features) state.counts[f.properties.type] = (state.counts[f.properties.type] || 0) + 1;

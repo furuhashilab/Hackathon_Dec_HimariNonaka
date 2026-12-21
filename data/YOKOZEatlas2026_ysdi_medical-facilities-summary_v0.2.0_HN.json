@@ -1,0 +1,17 @@
+{
+  "total": 74,
+  "hospital": 2,
+  "clinic": 46,
+  "dental": 26,
+  "in_town": 6,
+  "outside_town": 68,
+  "study_area_km2": 94.03,
+  "town_area_km2": 49.29,
+  "river_buffer_km2": 83.25,
+  "town_buffer_overlap_km2": 38.51,
+  "buffer_m": 2000,
+  "river_length_km": 22.8,
+  "license": "ODbL-1.0（OSM 由来の分析対象範囲で抽出した集計のため）",
+  "opening_hours_matched": 0,
+  "osm_matched": 2
+}

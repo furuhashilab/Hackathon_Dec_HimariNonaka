@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>横瀬川周辺 医療機関マップ | YOKOZE Atlas 2026</title>
-  <meta name="description" content="埼玉県秩父郡横瀬町と横瀬川流域に所在する医療機関（病院・一般診療所・歯科診療所）を国土数値情報から可視化したWebマップ。YOKOZE Atlas 2026。">
+  <meta name="description" content="埼玉県秩父郡横瀬町と横瀬川周辺（川から2km以内）に所在する医療機関（病院・一般診療所・歯科診療所）を国土数値情報から可視化したWebマップ。YOKOZE Atlas 2026。">
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -20,7 +20,7 @@
       </header>
 
       <div class="panel-body" id="panelBody">
-        <p class="lead">横瀬町と横瀬川流域にある医療機関の分布を、国土数値情報（2020年度）から地図にしました。マーカーをクリックすると詳細が表示されます。</p>
+        <p class="lead">横瀬町と横瀬川周辺（川から2km以内）にある医療機関の分布を、国土数値情報（2020年度）から地図にしました。マーカーをクリックすると詳細が表示されます。</p>
 
         <section class="card" aria-labelledby="countTitle">
           <h2 id="countTitle">医療機関数（分析対象範囲内）</h2>
@@ -51,15 +51,14 @@
             <legend>地理情報</legend>
             <label class="layer"><input type="checkbox" data-layer="river" checked><span class="sym sym-river"></span>横瀬川</label>
             <label class="layer"><input type="checkbox" data-layer="boundary" checked><span class="sym sym-boundary"></span>横瀬町の行政境界</label>
-            <label class="layer"><input type="checkbox" data-layer="watershed" checked><span class="sym sym-watershed"></span>横瀬川流域境界</label>
             <label class="layer"><input type="checkbox" data-layer="study" checked><span class="sym sym-study"></span>分析対象範囲</label>
           </fieldset>
         </section>
 
         <section class="card" aria-labelledby="areaTitle">
           <h2 id="areaTitle">分析対象範囲の定義</h2>
-          <p>「<strong>横瀬町の行政区域</strong>」と、YOKOZE Atlas 2026 の正式な「<strong>横瀬川流域界</strong>」を結合（和集合）した範囲です<span id="areaKm2"></span>。境界線上の医療機関も含めています。</p>
-          <p class="note">流域界は国土数値情報 流域界・非集水域データ（1977年）に由来する概略の範囲で、医療圏や通院圏を示すものではありません。</p>
+          <p>「<strong>横瀬町の行政区域全域</strong>」と「<strong>横瀬川本流から直線距離2km以内</strong>」の範囲を結合（和集合）した範囲です<span id="areaKm2"></span>。境界線上の医療機関も含めています。</p>
+          <p class="note">2kmの範囲は、今回独自に設定した河川周辺の分析対象範囲です。厳密な水文学上の流域ではなく、医療圏・通院圏・徒歩圏を示すものでもありません。横瀬川の線は OpenStreetMap のデータで、秩父市街地側の下流端まで含みます。</p>
         </section>
 
         <details class="card details">
@@ -83,18 +82,14 @@
             <dd>国土数値情報 行政区域データ（N03）2020年（令和2年1月1日時点）埼玉県／国土交通省<br>
               <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2020.html" target="_blank" rel="noopener">nlftp.mlit.go.jp/ksj/…/KsjTmplt-N03-2020.html</a><br>
               利用条件：オープンデータ／国土数値情報ダウンロードサイト利用規約（PDL1.0）。横瀬町を抽出して加工。</dd>
-            <dt>横瀬川流域界</dt>
-            <dd>YOKOZE Atlas 2026「YOKOZEriverWatershed.geojson」<br>
-              <a href="https://github.com/furuhashilab/YOKOZEatlas2026/blob/main/data/morigawa/watershed/YOKOZEriverWatershed.geojson" target="_blank" rel="noopener">github.com/furuhashilab/YOKOZEatlas2026</a><br>
-              元データ：国土数値情報 流域界・非集水域データ（W12）1977年／国土交通省
-              （<a href="https://nlftp.mlit.go.jp/ksj/gmlold/datalist/gmlold_KsjTmplt-W12.html" target="_blank" rel="noopener">データページ</a>）。データページに利用許諾条件の記載がないため、同サイトの「コンテンツ利用規約（旧国土情報利用約款準拠版）」が適用されます。この規約では商用利用・再配布の可否が明示されておらず、<strong>未確認</strong>です。</dd>
             <dt>横瀬川・診療時間</dt>
             <dd>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>（ODbL 1.0）<br>
-              Overpass API で取得（取得日：<span id="osmDate">–</span>）。横瀬川（waterway=river）と医療施設の opening_hours タグを、他データとは別ファイルで管理しています。</dd>
+              Overpass API で取得（取得日：<span id="osmDate">–</span>）。横瀬川（waterway=river）と医療施設の opening_hours タグを使用。<br>
+              横瀬川の線、2kmバッファを含む分析対象範囲、その範囲で抽出した医療機関データ・集計は、OSM 由来の加工データとして <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> で提供しています（GitHub リポジトリの data/ で公開）。</dd>
             <dt>背景地図</dt>
             <dd><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> / © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> / Data from © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></dd>
             <dt>本サイト</dt>
-            <dd>地図・コード・加工データ（上記外部データ固有の条件を除く）：<a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">CC BY 4.0</a><br>
+            <dd>コード・文章・行政区域の加工データ（OSM 由来の加工データなど上記外部データ固有の条件があるものを除く）：<a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">CC BY 4.0</a><br>
               <a href="https://github.com/furuhashilab/Hackathon_Dec_HimariNonaka" target="_blank" rel="noopener">GitHub リポジトリ</a>／12月 YOKOZE Atlas ハッカソン by MORIGAWA</dd>
           </dl>
         </details>

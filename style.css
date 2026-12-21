@@ -12,7 +12,6 @@
   --dental: #2e9b48;
   --river: #3a9ad9;
   --boundary: #2b2b2b;
-  --watershed: #7a4fb3;
   --study: #9cc9a6;
   --panel-w: 360px;
   font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
@@ -91,7 +90,6 @@ body { background: #fff; }
 .sym-dental::after { background: var(--dental); }
 .sym-river::after { content: ""; position: absolute; left: 0; right: 0; top: 5px; height: 4px; border-radius: 2px; background: var(--river); }
 .sym-boundary::after { content: ""; position: absolute; left: 0; right: 0; top: 6px; border-top: 2.5px dashed var(--boundary); }
-.sym-watershed::after { content: ""; position: absolute; left: 0; right: 0; top: 6px; border-top: 2.5px dotted var(--watershed); }
 .sym-study { background: rgba(156, 201, 166, .45); border: 1px solid #7fb08a; border-radius: 2px; }
 
 /* ---------- Details ---------- */

@@ -6,7 +6,8 @@
   3. 横瀬町の行政区域を抽出（N03, 行政区域コード 11361）
   4. 横瀬川本流を抽出（OpenStreetMap, waterway=river & name=横瀬川）
   5. メートル単位の投影座標系（JGD2011 平面直角座標系 第IX系 EPSG:6677）に変換
-  6. 分析対象範囲 = 横瀬町の行政区域 ∪ YOKOZE Atlas 正式の横瀬川流域界
+  6. 横瀬川本流から 2km のバッファを生成し、分析対象範囲 = 横瀬町の行政区域 ∪ 横瀬川2kmバッファ
+     （2kmバッファは独自に設定した河川周辺の範囲で、水文学上の流域・医療圏・徒歩圏ではない）
   7. 分析対象範囲に含まれる医療機関を空間抽出（境界線上も含む・二重集計なし）
   8. 医療機関を種類別（病院・一般診療所・歯科診療所）に分類・集計
   9. OpenStreetMap の opening_hours を、確実に照合できた施設だけ別ファイルに出力
@@ -42,13 +43,12 @@ YOKOZE_CODE = "11361"  # 全国地方公共団体コード：埼玉県秩父郡�
 
 P04_ZIP = RAW / "medical/P04-20_11_GML.zip"
 N03_ZIP = RAW / "boundary/N03-20200101_11_GML.zip"
-WATERSHED = RAW / "watershed/YOKOZEriverWatershed.geojson"
 OSM_RIVER = RAW / "river/osm_yokoze_river.json"
 OSM_MEDICAL = RAW / "osm/osm_medical.json"
 
 # 出力ファイル名：YOKOZE Atlas 命名規則（Issue #18）
 #   YOKOZEatlas2026_{分類}_{テーマ}_v{x.x.x}_{作成者イニシャル}.{拡張子}
-VERSION = "v0.1.0"
+VERSION = "v0.2.0"  # v0.2.0: 分析対象範囲を「横瀬町 ∪ 横瀬川2kmバッファ」に変更
 AUTHOR = "HN"  # Himari Nonaka
 
 
@@ -59,11 +59,18 @@ def out_name(category: str, theme: str, ext: str) -> str:
 OUT_MEDICAL = out_name("ysdi", "medical-facilities", "geojson")
 OUT_BOUNDARY = out_name("ysdi", "yokoze-town-boundary", "geojson")
 OUT_RIVER = out_name("morigawa", "yokoze-river", "geojson")
-OUT_WATERSHED = out_name("morigawa", "yokoze-river-watershed", "geojson")
 OUT_STUDY = out_name("morigawa", "study-area", "geojson")
 OUT_SUMMARY = out_name("ysdi", "medical-facilities-summary", "json")
 OUT_HOURS = out_name("ysdi", "medical-opening-hours", "json")
 OUT_MATCH = out_name("ysdi", "medical-osm-match-report", "json")
+
+BUFFER_M = 2000  # 横瀬川本流からの直線距離（m）
+
+ODBL_META = {
+    "license": "ODbL-1.0",
+    "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+    "attribution": "© OpenStreetMap contributors",
+}
 
 TYPE_LABEL = {1: "病院", 2: "一般診療所", 3: "歯科診療所"}
 TYPE_KEY = {1: "hospital", 2: "clinic", 3: "dental"}
@@ -103,9 +110,12 @@ def round_coords(geojson: dict, ndigits: int = 6) -> dict:
     return geojson
 
 
-def write_geojson(gdf: gpd.GeoDataFrame, name: str) -> None:
+def write_geojson(gdf: gpd.GeoDataFrame, name: str, meta: dict | None = None) -> None:
     gj = json.loads(gdf.to_crs(WEB_CRS).to_json(drop_id=True, ensure_ascii=False))
     gj = round_coords(gj)
+    if meta:
+        # GeoJSON のトップレベルにライセンス・出典情報を付与（RFC 7946 の foreign members）
+        gj = {"type": gj["type"], **meta, "features": gj["features"]}
     path = OUT / name
     path.write_text(json.dumps(gj, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     log(f"  -> {path.relative_to(ROOT)} ({len(gj['features'])} features, {path.stat().st_size/1024:.1f} KB)")
@@ -134,25 +144,6 @@ def load_town(n03: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
             "county": ["秩父郡"],
             "code": [YOKOZE_CODE],
             "source": ["国土数値情報 行政区域データ（N03）2020年（令和2年1月1日時点）"],
-        },
-        geometry=[geom],
-        crs=METRIC_CRS,
-    )
-
-
-# ---------------------------------------------------------------- 流域界
-def load_watershed() -> gpd.GeoDataFrame:
-    ws = gpd.read_file(WATERSHED)
-    log(f"[Watershed] {len(ws)} features, CRS={ws.crs}, columns={list(ws.columns)}")
-    if ws.crs is None:
-        ws = ws.set_crs(WEB_CRS)
-    ws = ws.to_crs(METRIC_CRS)
-    geom = unary_union(ws.geometry.make_valid())
-    log(f"[Watershed] 横瀬川流域 area={geom.area/1e6:.2f} km2")
-    return gpd.GeoDataFrame(
-        {
-            "name": ["横瀬川流域界"],
-            "source": ["YOKOZE Atlas 2026 YOKOZEriverWatershed.geojson（国土数値情報 流域界・非集水域データ W12 1977年 を加工）"],
         },
         geometry=[geom],
         crs=METRIC_CRS,
@@ -212,7 +203,7 @@ def clean(v):
 
 def build_medical(p04: gpd.GeoDataFrame, area_geom, town_geom, n03: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     # 境界線上の点も含めるため intersects を使用（within だと境界上が除外される）
-    # 結合済み（dissolve 済み）の1つのポリゴンで判定するため、町域と流域の重複部分でも二重集計されない
+    # 結合済み（dissolve 済み）の1つのポリゴンで判定するため、町域とバッファの重複部分でも二重集計されない
     sel = p04[p04.geometry.intersects(area_geom)].copy()
     log(f"[P04] 分析対象範囲内: {len(sel)} 件")
 
@@ -348,19 +339,29 @@ def main() -> None:
     OUT.mkdir(exist_ok=True)
     n03 = load_n03()
     town = load_town(n03)
-    ws = load_watershed()
     river = load_river()
     p04 = load_medical()
 
     town_geom = town.geometry.iloc[0]
-    area_geom = unary_union([town_geom, ws.geometry.iloc[0]]).buffer(0)
-    overlap = town_geom.intersection(ws.geometry.iloc[0]).area
-    log(f"[Area] 分析対象範囲 area={area_geom.area/1e6:.2f} km2 (横瀬町と流域の重なり {overlap/1e6:.2f} km2)")
+    river_geom = river.geometry.iloc[0]
+    # 投影座標系（m）で 2km バッファ。resolution=32 で円弧をなめらかに近似
+    buffer_geom = river_geom.buffer(BUFFER_M, resolution=32)
+    area_geom = unary_union([town_geom, buffer_geom]).buffer(0)
+    overlap = town_geom.intersection(buffer_geom).area
+    log(
+        f"[Area] 横瀬川2kmバッファ={buffer_geom.area/1e6:.2f} km2, 横瀬町との重なり={overlap/1e6:.2f} km2, "
+        f"分析対象範囲(和集合)={area_geom.area/1e6:.2f} km2"
+    )
     study = gpd.GeoDataFrame(
         {
             "name": ["分析対象範囲"],
-            "definition": ["横瀬町の行政区域（N03 2020）と YOKOZE Atlas 正式の横瀬川流域界の和集合"],
+            "definition": [
+                "横瀬町の行政区域（国土数値情報 N03 2020）と、OpenStreetMap の横瀬川本流から直線距離2km以内の範囲の和集合。"
+                "2kmバッファは独自に設定した河川周辺の分析対象範囲であり、水文学上の流域・医療圏・徒歩圏を示すものではない。"
+            ],
+            "buffer_m": [BUFFER_M],
             "area_km2": [round(area_geom.area / 1e6, 2)],
+            "source": ["国土数値情報 行政区域データ（N03）2020年（国土交通省）を加工; © OpenStreetMap contributors (ODbL 1.0)"],
         },
         geometry=[area_geom],
         crs=METRIC_CRS,
@@ -377,7 +378,11 @@ def main() -> None:
         "outside_town": int((~med["in_town"]).sum()),
         "study_area_km2": round(area_geom.area / 1e6, 2),
         "town_area_km2": round(town_geom.area / 1e6, 2),
-        "watershed_area_km2": round(ws.geometry.iloc[0].area / 1e6, 2),
+        "river_buffer_km2": round(buffer_geom.area / 1e6, 2),
+        "town_buffer_overlap_km2": round(overlap / 1e6, 2),
+        "buffer_m": BUFFER_M,
+        "river_length_km": round(river_geom.length / 1000, 2),
+        "license": "ODbL-1.0（OSM 由来の分析対象範囲で抽出した集計のため）",
     }
 
     hours, report = build_opening_hours(med)
@@ -390,11 +395,27 @@ def main() -> None:
 
     log("[Summary]", summary)
     log("[Write]")
-    write_geojson(med, OUT_MEDICAL)
-    write_geojson(river, OUT_RIVER)
-    write_geojson(town, OUT_BOUNDARY)
-    write_geojson(ws, OUT_WATERSHED)
-    write_geojson(study, OUT_STUDY)
+    # OSM（ODbL）由来の範囲で抽出・作成したデータは ODbL 1.0 で提供する
+    write_geojson(
+        med,
+        OUT_MEDICAL,
+        {
+            **ODBL_META,
+            "attribution": "国土数値情報（医療機関データ）（国土交通省）を加工して作成; 抽出範囲に © OpenStreetMap contributors のデータを使用",
+            "note": "施設の属性・位置は国土数値情報 P04（2020年度）。OSM 由来の分析対象範囲で抽出したため ODbL 1.0 で提供。",
+        },
+    )
+    write_geojson(river, OUT_RIVER, ODBL_META)
+    write_geojson(
+        town,
+        OUT_BOUNDARY,
+        {"license": "CC-BY-4.0", "attribution": "国土数値情報（行政区域データ）（国土交通省）を加工して作成"},
+    )
+    write_geojson(
+        study,
+        OUT_STUDY,
+        {**ODBL_META, "attribution": "© OpenStreetMap contributors; 国土数値情報（行政区域データ）（国土交通省）を加工して作成"},
+    )
     (OUT / OUT_SUMMARY).write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     (OUT / OUT_HOURS).write_text(
         json.dumps(
@@ -412,7 +433,9 @@ def main() -> None:
         ),
         encoding="utf-8",
     )
-    (OUT / OUT_MATCH).write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+    (OUT / OUT_MATCH).write_text(
+        json.dumps({**ODBL_META, "matches": report}, ensure_ascii=False, indent=1), encoding="utf-8"
+    )
     log("done.")
 
 

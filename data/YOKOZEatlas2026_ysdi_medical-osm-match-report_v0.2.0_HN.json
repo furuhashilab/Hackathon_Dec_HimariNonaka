@@ -1,0 +1,23 @@
+{
+ "license": "ODbL-1.0",
+ "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+ "attribution": "© OpenStreetMap contributors",
+ "matches": [
+  {
+   "id": "P04-20_11-03575",
+   "name": "秩父市立病院",
+   "osm": "way/1549048146",
+   "osm_name": "秩父市立病院",
+   "distance_m": 15.6,
+   "opening_hours": null
+  },
+  {
+   "id": "P04-20_11-03579",
+   "name": "秩父生協病院",
+   "osm": "node/1420202242",
+   "osm_name": "秩父生協病院",
+   "distance_m": 17.1,
+   "opening_hours": null
+  }
+ ]
+}
