@@ -58,6 +58,7 @@
 | 横瀬川（河川中心線） | 2026-12-22（JST）取得 | © OpenStreetMap contributors（Overpass API） | ODbL 1.0 | `raw/river/` |
 | 医療施設の opening_hours（診療時間） | 2026-12-22（JST）取得 | © OpenStreetMap contributors（Overpass API） | ODbL 1.0 | `raw/osm/` |
 | 背景地図 | — | OpenFreeMap / © OpenMapTiles / © OpenStreetMap contributors | 無料・APIキー不要 | （外部読み込み） |
+| 地形の陰影（標高タイル） | — | [Mapterhorn](https://mapterhorn.com/attribution)（横瀬周辺の元データ：国土地理院「基盤地図情報（数値標高モデル）」。ほかに Copernicus GLO-30 など） | 元データは国土地理院コンテンツ利用規約などで、商用利用可。Mapterhorn は商用・非商用での利用を認めています（[FAQ](https://mapterhorn.com/faq/)）。無料・APIキー不要 | （外部読み込み） |
 
 ### 使用しなかったデータ
 - **国土数値情報 河川データ（W05）**：データページの使用許諾条件が「非商用」のため、YOKOZE Atlas の方針に合いません。横瀬川の線は OpenStreetMap（ODbL）から取得しました。なお OSM の横瀬川の形状は、OSM コミュニティが国土数値情報（河川データ 平成18年）から取り込んだもので（`source=KSJ2` タグ）、現在は OSM のデータとして ODbL で提供されています。
@@ -119,13 +120,15 @@
 ## 使用技術
 - **MapLibre GL JS** 5.24.2（Web 地図ライブラリ。CDN unpkg から読み込み）
 - **OpenFreeMap**（背景地図 Positron スタイル。無料・APIキー不要）
+- **Mapterhorn**（標高タイル。MapLibre の hillshade（陰影）レイヤーで地形を表示。YOKOZE Atlas 共通プロンプト [#7](https://github.com/furuhashilab/YOKOZEatlas2026/issues/7) の標高データ）
 - **Python / GeoPandas / Shapely / pyproj / pyogrio**（データ加工）
 - **Overpass API**（OSM データ取得）／**GitHub Actions**（Overpass API からの RAW データ取得を実行）
 - **GitHub Pages**（静的ホスティング）
 
 ## Web マップの機能
 - 医療機関の種類別表示（病院：赤／一般診療所：青／歯科診療所：緑、白い縁取り付きマーカー）
-- 表示切替（病院・一般診療所・歯科診療所・横瀬川・横瀬町の行政境界・分析対象範囲。初期状態はすべて表示）
+- 表示切替（病院・一般診療所・歯科診療所・横瀬川・横瀬町の行政境界・分析対象範囲・地形の陰影。初期状態はすべて表示）
+- 地形の陰影（山の起伏を影で表現。背景地図の道路・地名より下に重ねて表示）
 - 医療機関数の表示（総数・種類別、表示切替に応じた「表示中」の件数）
 - ポップアップ（医療機関名・種類・所在地・診療科目・診療時間。病床数・救急告示病院・災害拠点病院はデータがある場合のみ表示）
 - 拡大・縮小・移動、初期表示に戻すボタン（⌂）、縮尺
@@ -218,4 +221,5 @@ python -m http.server 8000
   - 「国土数値情報（医療機関データ）」（国土交通省）https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P04-2020.html をもとに作成・加工
   - 「国土数値情報（行政区域データ）」（国土交通省）https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2020.html をもとに作成・加工
   - 背景地図：OpenFreeMap https://openfreemap.org / © OpenMapTiles / © OpenStreetMap contributors
+  - 地形の陰影：© Mapterhorn https://mapterhorn.com/attribution （標高：国土地理院 基盤地図情報（数値標高モデル）ほか）
 - 加工したデータを国が作成したかのように公表・利用することはできません（国土数値情報ダウンロードサイト利用規約）。

@@ -3,6 +3,8 @@
   "use strict";
 
   const BASEMAP = "https://tiles.openfreemap.org/styles/positron";
+  // 地形の陰影：Mapterhorn の標高タイル（Terrarium 形式。日本は国土地理院 基盤地図情報 数値標高モデル）
+  const TERRAIN_TILES = "https://tiles.mapterhorn.com/{z}/{x}/{y}.webp";
   // データはすべて相対パス（GitHub Pages / ローカルの両方で動作）
   const FILES = {
     medical: "data/YOKOZEatlas2026_ysdi_medical-facilities_v0.2.0_HN.geojson",
@@ -24,6 +26,7 @@
     river: ["river-casing", "river-line"],
     boundary: ["boundary-line"],
     study: ["study-fill", "study-line"],
+    terrain: ["terrain-hillshade"],
   };
 
   const $ = (id) => document.getElementById(id);
@@ -146,7 +149,38 @@
   }
 
   // ---------------- map
+  // 標高データから陰影（山の起伏の影）を作り、背景地図の道路・文字より下に重ねる
+  function addTerrain(map) {
+    map.addSource("terrain-dem", {
+      type: "raster-dem",
+      tiles: [TERRAIN_TILES],
+      tileSize: 512,
+      encoding: "terrarium",
+      maxzoom: 15,
+      attribution:
+        "<a href='https://mapterhorn.com/attribution' target='_blank' rel='noopener'>© Mapterhorn</a>（標高：国土地理院 基盤地図情報 ほか）",
+    });
+    const layers = map.getStyle().layers;
+    const beforeRoad = layers.find((l) => l["source-layer"] === "transportation" || l.type === "symbol");
+    map.addLayer(
+      {
+        id: "terrain-hillshade",
+        type: "hillshade",
+        source: "terrain-dem",
+        paint: {
+          "hillshade-exaggeration": 0.45,
+          "hillshade-shadow-color": "#3f4a44",
+          "hillshade-highlight-color": "#ffffff",
+          "hillshade-accent-color": "#56635b",
+          "hillshade-illumination-anchor": "viewport",
+        },
+      },
+      beforeRoad ? beforeRoad.id : undefined
+    );
+  }
+
   function addLayers(map, d) {
+    addTerrain(map);
     map.addSource("study", { type: "geojson", data: d.study });
     map.addSource("boundary", { type: "geojson", data: d.boundary });
     map.addSource("river", { type: "geojson", data: d.river });
