@@ -45,6 +45,7 @@ P04_ZIP = RAW / "medical/P04-20_11_GML.zip"
 N03_ZIP = RAW / "boundary/N03-20200101_11_GML.zip"
 OSM_RIVER = RAW / "river/osm_yokoze_river.json"
 OSM_MEDICAL = RAW / "osm/osm_medical.json"
+ANNEX_RAW = RAW / "annex/gsi_address_search_annex.json"
 
 # 出力ファイル名：YOKOZE Atlas 命名規則（Issue #18）
 #   YOKOZEatlas2026_{分類}_{テーマ}_v{x.x.x}_{作成者イニシャル}.{拡張子}
@@ -63,6 +64,7 @@ OUT_STUDY = out_name("morigawa", "study-area", "geojson")
 OUT_SUMMARY = out_name("ysdi", "medical-facilities-summary", "json")
 OUT_HOURS = out_name("ysdi", "medical-opening-hours", "json")
 OUT_MATCH = out_name("ysdi", "medical-osm-match-report", "json")
+OUT_ANNEX = out_name("ysdi", "furuhashi-lab-annex", "geojson")
 
 BUFFER_M = 2000  # 横瀬川本流からの直線距離（m）
 
@@ -258,6 +260,31 @@ def build_medical(p04: gpd.GeoDataFrame, area_geom, town_geom, n03: gpd.GeoDataF
     return out.reset_index(drop=True)
 
 
+# ---------------------------------------------------------------- 古橋研究室ANNEX
+def build_annex(p04: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    """住所を国土地理院アドレス検索APIで座標化した結果（raw）から地点を作り、
+    種別ごとに最も近い医療機関（国土数値情報 P04 全体から）までの直線距離を付ける。"""
+    raw = json.loads(ANNEX_RAW.read_text(encoding="utf-8"))
+    feat = raw["response"][0]
+    lon, lat = feat["geometry"]["coordinates"]
+    pt = gpd.GeoSeries.from_xy([lon], [lat], crs=GEO_CRS).to_crs(METRIC_CRS).iloc[0]
+    props = {
+        "name": raw["name"],
+        "address": raw["address"],
+        "geocoded_as": feat["properties"]["title"],
+        "precision": "番地の代表点（枝番「-4」までは特定していないため、実際の建物位置と多少ずれることがあります）",
+        "geocoder": "国土地理院 アドレス検索API",
+    }
+    for code, key in TYPE_KEY.items():
+        sub = p04[p04["P04_001"] == code]
+        dist = sub.geometry.distance(pt)
+        i = dist.idxmin()
+        props[f"nearest_{key}_name"] = clean(sub.loc[i, "P04_002"])
+        props[f"nearest_{key}_m"] = int(round(dist.loc[i]))
+    log("[Annex]", props)
+    return gpd.GeoDataFrame([{**props, "geometry": pt}], geometry="geometry", crs=METRIC_CRS)
+
+
 # ---------------------------------------------------------------- 9. OSM 診療時間
 def norm_name(s: str | None) -> str:
     if not s:
@@ -435,6 +462,15 @@ def main() -> None:
     )
     (OUT / OUT_MATCH).write_text(
         json.dumps({**ODBL_META, "matches": report}, ensure_ascii=False, indent=1), encoding="utf-8"
+    )
+    write_geojson(
+        build_annex(p04),
+        OUT_ANNEX,
+        {
+            "license": "CC-BY-4.0",
+            "attribution": "位置：国土地理院 アドレス検索API で住所から算出; 最寄り医療機関：国土数値情報（医療機関データ）（国土交通省）を加工して作成",
+            "note": "最寄り医療機関までの距離は直線距離（道のりではない）。",
+        },
     )
     log("done.")
 

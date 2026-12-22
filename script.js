@@ -13,6 +13,7 @@
     study: "data/YOKOZEatlas2026_morigawa_study-area_v0.2.0_HN.geojson",
     summary: "data/YOKOZEatlas2026_ysdi_medical-facilities-summary_v0.2.0_HN.json",
     hours: "data/YOKOZEatlas2026_ysdi_medical-opening-hours_v0.2.0_HN.json",
+    annex: "data/YOKOZEatlas2026_ysdi_furuhashi-lab-annex_v0.2.0_HN.geojson",
   };
   const COLORS = { hospital: "#d62839", clinic: "#1f68c9", dental: "#2e9b48" };
   const TYPES = ["hospital", "clinic", "dental"];
@@ -27,6 +28,7 @@
     boundary: ["boundary-line"],
     study: ["study-fill", "study-line"],
     terrain: ["terrain-hillshade"],
+    annex: ["annex-symbol"],
   };
 
   const $ = (id) => document.getElementById(id);
@@ -121,6 +123,71 @@
     return `<div class="pp-head ${esc(p.type)}"><div class="pp-type">${esc(p.type_label)}</div><div class="pp-name">${esc(p.name)}</div></div>
       <div class="pp-body"><table>${rows.join("")}</table>
       <div class="pp-small">出典：国土数値情報 医療機関データ（2020年度）</div></div>`;
+  }
+
+  function annexPopupHTML(p) {
+    const rows = [];
+    const add = (k, v) => rows.push(`<tr><th scope="row">${k}</th><td>${v}</td></tr>`);
+    const km = (m) => (m >= 1000 ? `約 ${(m / 1000).toFixed(1)} km` : `約 ${m} m`);
+    add("所在地", esc(p.address));
+    add("最寄りの病院", `${esc(p.nearest_hospital_name)}（${km(p.nearest_hospital_m)}）`);
+    add("最寄りの一般診療所", `${esc(p.nearest_clinic_name)}（${km(p.nearest_clinic_m)}）`);
+    add("最寄りの歯科診療所", `${esc(p.nearest_dental_name)}（${km(p.nearest_dental_m)}）`);
+    return `<div class="pp-head annex"><div class="pp-type">研究室拠点</div><div class="pp-name">${esc(p.name)}</div></div>
+      <div class="pp-body"><table>${rows.join("")}</table>
+      <div class="pp-small">距離は直線距離（道のりではありません）。最寄り施設は国土数値情報 医療機関データ（2020年度、埼玉県全体）から算出。位置は国土地理院アドレス検索APIによる${esc(p.geocoded_as)}の代表点で、実際の建物とは多少ずれることがあります。</div></div>`;
+  }
+
+  // 古橋研究室ANNEX のマーカー画像（深緑の丸に白い星）
+  function annexIcon() {
+    const s = 64, c = document.createElement("canvas");
+    c.width = c.height = s;
+    const g = c.getContext("2d");
+    g.beginPath(); g.arc(s / 2, s / 2, s / 2 - 3, 0, Math.PI * 2);
+    g.fillStyle = "#1b4636"; g.fill(); g.lineWidth = 5; g.strokeStyle = "#ffffff"; g.stroke();
+    g.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 ? 9 : 21, a = -Math.PI / 2 + (i * Math.PI) / 5;
+      g.lineTo(s / 2 + r * Math.cos(a), s / 2 + 1 + r * Math.sin(a));
+    }
+    g.closePath(); g.fillStyle = "#ffd447"; g.fill();
+    return g.getImageData(0, 0, s, s);
+  }
+
+  function addAnnex(map, annex) {
+    if (!annex) return;
+    map.addSource("annex", { type: "geojson", data: annex });
+    map.addImage("annex-icon", annexIcon(), { pixelRatio: 2 });
+    const labelLayer = map.getStyle().layers.find((l) => l.type === "symbol" && l.layout && Array.isArray(l.layout["text-font"]) && !l.layout["text-font"].join(" ").includes("Italic"));
+    map.addLayer({
+      id: "annex-symbol", type: "symbol", source: "annex",
+      layout: {
+        "icon-image": "annex-icon", "icon-size": ["interpolate", ["linear"], ["zoom"], 10, 0.8, 15, 1.1],
+        "icon-allow-overlap": true, "text-allow-overlap": true, "icon-ignore-placement": true,
+        "text-field": ["get", "name"], "text-size": 12.5, "text-offset": [0, 1.6], "text-anchor": "top",
+        ...(labelLayer ? { "text-font": labelLayer.layout["text-font"] } : {}),
+      },
+      paint: { "text-color": "#1b4636", "text-halo-color": "#ffffff", "text-halo-width": 2 },
+    });
+    const open = (f) =>
+      new maplibregl.Popup({ maxWidth: "340px", offset: 18 }).setLngLat(f.geometry.coordinates).setHTML(annexPopupHTML(f.properties)).addTo(map);
+    map.on("click", "annex-symbol", (e) => open(e.features[0]));
+    map.on("mouseenter", "annex-symbol", () => (map.getCanvas().style.cursor = "pointer"));
+    map.on("mouseleave", "annex-symbol", () => (map.getCanvas().style.cursor = ""));
+    const btn = $("annexJump");
+    if (btn) {
+      btn.hidden = false;
+      btn.addEventListener("click", () => {
+        const f = annex.features[0];
+        const cb = document.querySelector('input[data-layer="annex"]');
+        if (!cb.checked) cb.click();
+        // スマートフォンではパネルを閉じて地図を見えるようにする
+        const panel = document.querySelector(".panel");
+        if (window.matchMedia("(max-width: 760px)").matches && panel && !panel.classList.contains("collapsed")) $("panelToggle").click();
+        map.flyTo({ center: f.geometry.coordinates, zoom: 15, duration: 800 });
+        open(f);
+      });
+    }
   }
 
   // ---------------- counts
@@ -219,6 +286,7 @@
       map.on("mouseenter", `medical-${t}`, () => (map.getCanvas().style.cursor = "pointer"));
       map.on("mouseleave", `medical-${t}`, () => (map.getCanvas().style.cursor = ""));
     }
+    addAnnex(map, d.annex);
   }
 
   function bindToggles(map) {
@@ -286,12 +354,12 @@
 
     let data;
     try {
-      const [medical, river, boundary, study, summary, hours] = await Promise.all([
+      const [medical, river, boundary, study, summary, hours, annex] = await Promise.all([
         fetchJSON(FILES.medical), fetchJSON(FILES.river), fetchJSON(FILES.boundary),
         fetchJSON(FILES.study), fetchJSON(FILES.summary),
-        fetchJSON(FILES.hours, true),
+        fetchJSON(FILES.hours, true), fetchJSON(FILES.annex, true),
       ]);
-      data = { medical, river, boundary, study, summary };
+      data = { medical, river, boundary, study, summary, annex };
       state.hours = (hours && hours.facilities) || {};
       if (hours && hours.fetched_at) $("osmDate").textContent = hours.fetched_at.slice(0, 10);
       for (const f of medical.features) state.counts[f.properties.type] = (state.counts[f.properties.type] || 0) + 1;

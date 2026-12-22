@@ -90,6 +90,10 @@ body { background: #fff; }
 .sym-dental::after { background: var(--dental); }
 .sym-river::after { content: ""; position: absolute; left: 0; right: 0; top: 5px; height: 4px; border-radius: 2px; background: var(--river); }
 .sym-boundary::after { content: ""; position: absolute; left: 0; right: 0; top: 6px; border-top: 2.5px dashed var(--boundary); }
+.sym-annex { flex: 0 0 18px; width: 18px; height: 18px; margin: 0 4px; border-radius: 50%; background: #1b4636; color: #ffd447; border: 2px solid #fff; box-shadow: 0 0 0 1px #b8c2bb; font-size: 11px; line-height: 14px; text-align: center; }
+.jump-btn { margin: 4px 0 2px; padding: 6px 12px; font: inherit; font-size: 13px; color: #fff; background: #1b4636; border: 0; border-radius: 6px; cursor: pointer; }
+.jump-btn:hover, .jump-btn:focus-visible { background: #2a5e49; }
+.pp-head.annex { background: #1b4636; }
 .sym-terrain { background: linear-gradient(135deg, #ffffff 0%, #c9d1cb 45%, #6f7d74 100%); border: 1px solid #b8c2bb; border-radius: 2px; }
 .sym-study { background: rgba(156, 201, 166, .45); border: 1px solid #7fb08a; border-radius: 2px; }
 

@@ -54,6 +54,11 @@
             <label class="layer"><input type="checkbox" data-layer="study" checked><span class="sym sym-study"></span>分析対象範囲</label>
             <label class="layer"><input type="checkbox" data-layer="terrain" checked><span class="sym sym-terrain"></span>地形の陰影</label>
           </fieldset>
+          <fieldset class="layers">
+            <legend>研究室拠点</legend>
+            <label class="layer"><input type="checkbox" data-layer="annex" checked><span class="sym sym-annex" aria-hidden="true">★</span>古橋研究室ANNEX</label>
+            <button type="button" id="annexJump" class="jump-btn" hidden>ANNEX の場所へ移動</button>
+          </fieldset>
         </section>
 
         <section class="card" aria-labelledby="areaTitle">
@@ -87,6 +92,8 @@
             <dd>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>（ODbL 1.0）<br>
               Overpass API で取得（取得日：<span id="osmDate">–</span>）。横瀬川（waterway=river）と医療施設の opening_hours タグを使用。<br>
               横瀬川の線、2kmバッファを含む分析対象範囲、その範囲で抽出した医療機関データ・集計は、OSM 由来の加工データとして <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> で提供しています（GitHub リポジトリの data/ で公開）。</dd>
+            <dt>古橋研究室ANNEX</dt>
+            <dd>住所（埼玉県秩父郡横瀬町横瀬1180-4）は研究室提供。座標は<a href="https://maps.gsi.go.jp/" target="_blank" rel="noopener">国土地理院</a>アドレス検索APIで求めた「横瀬1180番地」の代表点です。</dd>
             <dt>地形の陰影</dt>
             <dd><a href="https://mapterhorn.com/attribution" target="_blank" rel="noopener">© Mapterhorn</a>（標高タイル。横瀬周辺の元データは国土地理院「基盤地図情報（数値標高モデル）」、国土地理院コンテンツ利用規約。ほかに Copernicus GLO-30 などを含む）。商用・非商用とも利用可（Mapterhorn FAQ）。</dd>
             <dt>背景地図</dt>

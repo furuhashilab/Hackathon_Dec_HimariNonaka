@@ -57,6 +57,7 @@
 | 国土数値情報 行政区域データ（N03）埼玉県 | 2020年（1月1日時点） | 国土交通省 https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2020.html | オープンデータ（同利用規約・PDL1.0） | `raw/boundary/` |
 | 横瀬川（河川中心線） | 2026-12-22（JST）取得 | © OpenStreetMap contributors（Overpass API） | ODbL 1.0 | `raw/river/` |
 | 医療施設の opening_hours（診療時間） | 2026-12-22（JST）取得 | © OpenStreetMap contributors（Overpass API） | ODbL 1.0 | `raw/osm/` |
+| 古橋研究室ANNEX の位置 | 2026-12-22（JST）取得 | 住所（埼玉県秩父郡横瀬町横瀬1180-4）は研究室提供。座標は国土地理院 アドレス検索API（https://msearch.gsi.go.jp/address-search/AddressSearch）で取得 | 住所は事実情報。検索結果は「横瀬1180番地」の代表点 | `raw/annex/` |
 | 背景地図 | — | OpenFreeMap / © OpenMapTiles / © OpenStreetMap contributors | 無料・APIキー不要 | （外部読み込み） |
 | 地形の陰影（標高タイル） | — | [Mapterhorn](https://mapterhorn.com/attribution)（横瀬周辺の元データ：国土地理院「基盤地図情報（数値標高モデル）」。ほかに Copernicus GLO-30 など） | 元データは国土地理院コンテンツ利用規約などで、商用利用可。Mapterhorn は商用・非商用での利用を認めています（[FAQ](https://mapterhorn.com/faq/)）。無料・APIキー不要 | （外部読み込み） |
 
@@ -97,6 +98,7 @@
 | `YOKOZEatlas2026_ysdi_medical-opening-hours_v0.2.0_HN.json` | OSM から照合できた診療時間（今回 0 件） | **ODbL 1.0** |
 | `YOKOZEatlas2026_ysdi_medical-osm-match-report_v0.2.0_HN.json` | OSM 照合結果の記録（2 件照合、診療時間の登録なし） | **ODbL 1.0** |
 | `YOKOZEatlas2026_ysdi_yokoze-town-boundary_v0.2.0_HN.geojson` | 横瀬町の行政区域 | CC BY 4.0（元：国土数値情報 N03） |
+| `YOKOZEatlas2026_ysdi_furuhashi-lab-annex_v0.2.0_HN.geojson` | 古橋研究室ANNEX の位置と、種類別の最寄り医療機関までの直線距離 | CC BY 4.0（最寄り施設は国土数値情報 P04 の埼玉県全体から算出。OSM は使っていない） |
 
 **ODbL の遵守について**：OSM のデータを使って作成・抽出したデータベースは、ODbL の「派生データベース」として扱い、同じ ODbL 1.0 で公開しています（このリポジトリで誰でもダウンロード可能）。医療機関データの中身は国土数値情報 P04 ですが、OSM 由来の分析対象範囲で抽出しているため、慎重な解釈として ODbL を適用しています（P04 の利用条件は加工物のライセンス選択を制限しません）。利用する際は「© OpenStreetMap contributors」と国土数値情報の出典を併記してください。Web マップの画面上にも OSM のクレジットを表示しています。
 
@@ -115,6 +117,10 @@
 - **横瀬町内の医療機関は 6 件**（一般診療所 4・歯科診療所 2）で、病院はありません。町内の施設は北西部（秩父市との境界付近）に集まっていて、上流の芦ヶ久保方面にはありません。
 - 範囲内の **病院 2 件はどちらも秩父市** にあります：秩父市立病院（165床・救急告示病院）、秩父生協病院（75床）。
 - 医療機関の約9割（68 件）は、横瀬川の下流側で 2km バッファに入る **秩父市の市街地** にあります。
+- **古橋研究室ANNEX（横瀬町横瀬1180-4）から最寄りの医療機関**（直線距離。道のりではありません）：
+  - 歯科診療所：（医）ノア新井歯科クリニック 約 952 m
+  - 一般診療所：ヨコゼ診療所 約 1.3 km
+  - 病院：本強矢整形外科病院 約 3.0 km（秩父市。分析対象範囲の外ですが、埼玉県全体の P04 から探したため表示しています）
 - **診療時間を取得できた施設：0 件**。OSM の医療施設（12 件）のうち、範囲内の医療機関と照合できたのは 2 件（秩父市立病院・秩父生協病院）でしたが、どちらにも `opening_hours` は登録されていませんでした。地図上ではすべて「診療時間未登録」と表示されます。
 
 ## 使用技術
@@ -127,8 +133,9 @@
 
 ## Web マップの機能
 - 医療機関の種類別表示（病院：赤／一般診療所：青／歯科診療所：緑、白い縁取り付きマーカー）
-- 表示切替（病院・一般診療所・歯科診療所・横瀬川・横瀬町の行政境界・分析対象範囲・地形の陰影。初期状態はすべて表示）
+- 表示切替（病院・一般診療所・歯科診療所・横瀬川・横瀬町の行政境界・分析対象範囲・地形の陰影・古橋研究室ANNEX。初期状態はすべて表示）
 - 地形の陰影（山の起伏を影で表現。背景地図の道路・地名より下に重ねて表示）
+- 古橋研究室ANNEX の表示（深緑の丸に黄色い星のマーカーと名前ラベル。クリックで住所と最寄りの病院・一般診療所・歯科診療所までの直線距離を表示。「ANNEX の場所へ移動」ボタンで拡大表示）
 - 医療機関数の表示（総数・種類別、表示切替に応じた「表示中」の件数）
 - ポップアップ（医療機関名・種類・所在地・診療科目・診療時間。病床数・救急告示病院・災害拠点病院はデータがある場合のみ表示）
 - 拡大・縮小・移動、初期表示に戻すボタン（⌂）、縮尺
@@ -146,7 +153,8 @@ Hackathon_Dec_HimariNonaka/
 │   ├── medical/P04-20_11_GML.zip
 │   ├── boundary/N03-20200101_11_GML.zip
 │   ├── river/osm_yokoze_river.json（+ FETCHED_AT.txt）
-│   └── osm/osm_medical.json（+ FETCHED_AT.txt）
+│   ├── osm/osm_medical.json（+ FETCHED_AT.txt）
+│   └── annex/gsi_address_search_annex.json … 古橋研究室ANNEX の住所検索結果
 ├── data/                       … 加工済みデータ（Web マップが読み込む。命名規則は下記）
 │   ├── YOKOZEatlas2026_ysdi_medical-facilities_v0.2.0_HN.geojson
 │   ├── YOKOZEatlas2026_ysdi_yokoze-town-boundary_v0.2.0_HN.geojson
@@ -221,5 +229,6 @@ python -m http.server 8000
   - 「国土数値情報（医療機関データ）」（国土交通省）https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P04-2020.html をもとに作成・加工
   - 「国土数値情報（行政区域データ）」（国土交通省）https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2020.html をもとに作成・加工
   - 背景地図：OpenFreeMap https://openfreemap.org / © OpenMapTiles / © OpenStreetMap contributors
+  - 古橋研究室ANNEX の位置：国土地理院 アドレス検索API で住所から算出（番地の代表点）
   - 地形の陰影：© Mapterhorn https://mapterhorn.com/attribution （標高：国土地理院 基盤地図情報（数値標高モデル）ほか）
 - 加工したデータを国が作成したかのように公表・利用することはできません（国土数値情報ダウンロードサイト利用規約）。
